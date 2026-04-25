@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grill & Chill — Fresh Served Happiness</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --flame: #FF6B00;
+    --flame-deep: #E85400;
+    --ember: #FF9A3C;
+    --char: #1A1008;
+    --smoke: #2C1F10;
+    --ash: #3D2B14;
+    --cream: #FFF8EE;
+    --gold: #FFD166;
+    --text-light: #F5E6CC;
+    --text-muted: #A8896A;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--char);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text-light);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* Flame particle canvas */
+  #flames-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.15;
+  }
+
+  .page-wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 0 40px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(170deg, #2C1208 0%, #1A0A02 60%, #0D0500 100%);
+    padding: 50px 24px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 3px solid var(--flame);
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 0; right: 0;
+    height: 60px;
+    background: radial-gradient(ellipse at 50% 100%, rgba(255,107,0,0.4) 0%, transparent 70%);
+  }
+
+  .hero-logo-ring {
+    width: 90px; height: 90px;
+    border: 3px solid var(--flame);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+    box-shadow: 0 0 30px rgba(255,107,0,0.5), inset 0 0 20px rgba(255,107,0,0.1);
+    animation: pulse-ring 2.5s ease-in-out infinite;
+  }
+
+  .hero-logo-ring span {
+    font-size: 36px;
+  }
+
+  @keyframes pulse-ring {
+    0%, 100% { box-shadow: 0 0 20px rgba(255,107,0,0.4), inset 0 0 15px rgba(255,107,0,0.1); }
+    50% { box-shadow: 0 0 45px rgba(255,107,0,0.8), inset 0 0 25px rgba(255,107,0,0.2); }
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(48px, 14vw, 72px);
+    letter-spacing: 4px;
+    line-height: 1;
+    background: linear-gradient(135deg, #FFD166 0%, #FF9A3C 40%, #FF6B00 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    animation: title-glow 3s ease-in-out infinite alternate;
+    margin-bottom: 6px;
+  }
+
+  @keyframes title-glow {
+    from { filter: brightness(1); }
+    to { filter: brightness(1.2); }
+  }
+
+  .hero-amp {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.65em;
+    vertical-align: middle;
+    -webkit-text-fill-color: var(--ember);
+  }
+
+  .hero-tagline {
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 28px;
+    font-weight: 500;
+  }
+
+  /* ── TAB NAV ── */
+  .tab-nav-wrapper {
+    background: rgba(20,10,4,0.95);
+    padding: 14px 16px 10px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 -1px 0 rgba(255,107,0,0.15), 0 1px 0 rgba(255,107,0,0.15), 0 4px 20px rgba(0,0,0,0.5);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  .tab-nav-label {
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--flame);
+    font-weight: 600;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tab-nav-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255,107,0,0.2);
+  }
+
+  .tab-nav {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+  }
+  .tab-nav::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    flex-shrink: 0;
+    padding: 10px 18px;
+    border: 2px solid rgba(255,107,0,0.4);
+    border-radius: 100px;
+    background: rgba(255,107,0,0.08);
+    color: #d4956a;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    white-space: nowrap;
+    position: relative;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+
+  /* Finger tap hint on first load */
+  .tab-btn:first-child::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 100px;
+    border: 1.5px dashed rgba(255,107,0,0.35);
+    animation: tap-hint 2s ease-in-out 1s 3;
+    pointer-events: none;
+  }
+
+  @keyframes tap-hint {
+    0%, 100% { opacity: 0; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.06); }
+  }
+
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--flame), var(--flame-deep));
+    border-color: var(--ember);
+    color: #fff;
+    box-shadow: 0 5px 18px rgba(255,107,0,0.5), 0 0 0 3px rgba(255,107,0,0.15);
+    transform: translateY(-1px);
+  }
+
+  .tab-btn:hover:not(.active) {
+    background: rgba(255,107,0,0.18);
+    border-color: var(--flame);
+    color: var(--ember);
+    transform: translateY(-1px);
+  }
+
+  /* Arrow scroll indicator */
+  .tab-scroll-hint {
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 36px;
+    background: linear-gradient(90deg, transparent, rgba(20,10,4,0.95));
+    display: flex;
+    align-items: flex-end;
+    padding-bottom: 14px;
+    pointer-events: none;
+  }
+
+  .tab-scroll-hint span {
+    font-size: 14px;
+    animation: nudge 1.2s ease-in-out infinite;
+  }
+
+  @keyframes nudge {
+    0%, 100% { transform: translateX(0); opacity: 0.5; }
+    50% { transform: translateX(3px); opacity: 1; }
+  }
+
+  /* ── SECTION ── */
+  .menu-section {
+    display: none;
+    padding: 0 16px;
+    animation: fadeUp 0.4s ease forwards;
+  }
+  .menu-section.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── CATEGORY HEADER ── */
+  .cat-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 28px 0 16px;
+  }
+
+  .cat-header .cat-icon {
+    width: 36px; height: 36px;
+    background: rgba(255,107,0,0.12);
+    border: 1px solid rgba(255,107,0,0.25);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .cat-header h2 {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 28px;
+    letter-spacing: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--ember));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .cat-header .cat-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--flame), transparent);
+    opacity: 0.4;
+  }
+
+  /* ── ITEM CARD ── */
+  .item-card {
+    background: linear-gradient(135deg, rgba(44,31,16,0.9) 0%, rgba(26,16,8,0.95) 100%);
+    border: 1px solid rgba(255,107,0,0.12);
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .item-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: linear-gradient(180deg, var(--flame), var(--ember));
+    border-radius: 0 2px 2px 0;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .item-card:hover {
+    border-color: rgba(255,107,0,0.35);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,107,0,0.1);
+  }
+
+  .item-card:hover::before { opacity: 1; }
+
+  .item-info { flex: 1; }
+
+  .item-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--cream);
+    letter-spacing: 0.3px;
+    margin-bottom: 3px;
+  }
+
+  .item-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 300;
+  }
+
+  .item-price {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 22px;
+    letter-spacing: 1px;
+    color: var(--flame);
+    white-space: nowrap;
+  }
+
+  .item-price span {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ember);
+  }
+
+  /* Veg badge */
+  .veg-dot {
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    border: 1.5px solid #2ECC71;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 4px;
+  }
+  .veg-dot::after {
+    content: '';
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: #2ECC71;
+  }
+
+  /* ── HERO FOOD IMAGE STRIP ── */
+  .food-strip {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 6px 16px 16px;
+    scrollbar-width: none;
+  }
+  .food-strip::-webkit-scrollbar { display: none; }
+
+  .food-chip {
+    flex-shrink: 0;
+    background: rgba(255,107,0,0.1);
+    border: 1px solid rgba(255,107,0,0.2);
+    border-radius: 100px;
+    padding: 6px 14px;
+    font-size: 12px;
+    color: var(--ember);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* ── SPECIAL BADGE ── */
+  .badge-hot {
+    background: var(--flame);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    margin-left: 6px;
+    vertical-align: middle;
+    animation: badge-pulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes badge-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
+
+  /* ── DIVIDER ── */
+  .flame-divider {
+    text-align: center;
+    margin: 8px 0 4px;
+    color: var(--flame);
+    font-size: 16px;
+    opacity: 0.5;
+    letter-spacing: 8px;
+  }
+
+  /* ── CONTACT CARD ── */
+  .contact-card {
+    background: linear-gradient(135deg, #2C1208, #1A0A02);
+    border: 1px solid rgba(255,107,0,0.2);
+    border-radius: 20px;
+    padding: 24px 20px;
+    margin: 28px 16px 0;
+    text-align: center;
+  }
+
+  .contact-card h3 {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 26px;
+    letter-spacing: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--ember));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+  }
+
+  .contact-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 20px;
+    border-radius: 12px;
+    background: rgba(255,107,0,0.08);
+    border: 1px solid rgba(255,107,0,0.2);
+    color: var(--text-light);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    margin-bottom: 10px;
+    transition: all 0.2s;
+  }
+
+  .contact-link:hover {
+    background: rgba(255,107,0,0.18);
+    border-color: var(--flame);
+    color: var(--ember);
+  }
+
+  .contact-link .icon { font-size: 18px; }
+
+  /* ── FOOTER ── */
+  .site-footer {
+    text-align: center;
+    padding: 30px 16px 16px;
+    border-top: 1px solid rgba(255,107,0,0.1);
+    margin-top: 20px;
+  }
+
+  .footer-brand {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 22px;
+    letter-spacing: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--ember));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 4px;
+  }
+
+  .footer-tagline {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .designed-by {
+    font-size: 10px;
+    color: rgba(168,137,106,0.5);
+    letter-spacing: 0.5px;
+    line-height: 1.7;
+  }
+
+  .designed-by a {
+    color: var(--flame);
+    text-decoration: none;
+    font-weight: 500;
+    opacity: 0.8;
+  }
+
+  .designed-by a:hover { opacity: 1; }
+
+  /* ── STICKY ORDER BAR ── */
+  .sticky-bar {
+    position: fixed;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 480px;
+    padding: 12px 16px;
+    background: linear-gradient(0deg, rgba(26,16,8,0.98) 0%, rgba(26,16,8,0.85) 100%);
+    border-top: 1px solid rgba(255,107,0,0.2);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .call-btn {
+    flex: 1;
+    padding: 13px;
+    background: linear-gradient(135deg, var(--flame), var(--flame-deep));
+    border: none;
+    border-radius: 14px;
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(255,107,0,0.4);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-decoration: none;
+  }
+
+  .call-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(255,107,0,0.55);
+  }
+
+  .insta-btn {
+    padding: 13px 16px;
+    background: rgba(255,107,0,0.1);
+    border: 1.5px solid rgba(255,107,0,0.3);
+    border-radius: 14px;
+    color: var(--ember);
+    font-size: 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .insta-btn:hover {
+    background: rgba(255,107,0,0.2);
+    border-color: var(--flame);
+  }
+
+  /* Padding for sticky bar */
+  .page-wrap { padding-bottom: 80px; }
+
+  /* ── SCROLL INDICATOR ── */
+  .scroll-hint {
+    text-align: center;
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 8px 0 0;
+    opacity: 0.6;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="flames-canvas"></canvas>
+
+<div class="page-wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-logo-ring"><span>🔥</span></div>
+    <div class="hero-title">Grill <span class="hero-amp">&amp;</span> Chill</div>
+    <div class="hero-tagline">Fresh Served Happiness</div>
+    <div class="food-strip">
+      <div class="food-chip">🍔 Burgers</div>
+      <div class="food-chip">🍕 Pizza</div>
+      <div class="food-chip">🍜 Maggi</div>
+      <div class="food-chip">🌽 Corns</div>
+      <div class="food-chip">🥪 Sandwich</div>
+      <div class="food-chip">☕ Beverages</div>
+      <div class="food-chip">🥤 Shakes</div>
+    </div>
+  </div>
+
+  <!-- TAB NAVIGATION -->
+  <div class="tab-nav-wrapper">
+    <div class="tab-nav-label">👆 Tap to browse menu</div>
+    <div style="position:relative;">
+      <div class="tab-nav">
+        <button class="tab-btn active" onclick="showSection('maggi', this)">🍜 Maggi</button>
+        <button class="tab-btn" onclick="showSection('corns', this)">🌽 Corns</button>
+        <button class="tab-btn" onclick="showSection('sandwich', this)">🥪 Sandwich</button>
+        <button class="tab-btn" onclick="showSection('pizza', this)">🍕 Pizza</button>
+        <button class="tab-btn" onclick="showSection('burger', this)">🍔 Burger &amp; Fries</button>
+        <button class="tab-btn" onclick="showSection('drinks', this)">🥤 Drinks</button>
+      </div>
+      <div class="tab-scroll-hint"><span>›</span></div>
+    </div>
+  </div>
+
+  <!-- MAGGI SECTION -->
+  <div class="menu-section active" id="maggi">
+    <div class="cat-header">
+      <div class="cat-icon">🍜</div>
+      <h2>Maggi</h2>
+      <div class="cat-line"></div>
+    </div>
+    <div class="item-card">
+      <div>
+        <div class="veg-dot"></div>
+        <div class="item-name">Veg Maggie</div>
+        <div class="item-desc">Classic spiced maggi with fresh veggies</div>
+      </div>
+      <div class="item-price"><span>₹</span>49</div>
+    </div>
+    <div class="item-card">
+      <div>
+        <div class="veg-dot"></div>
+        <div class="item-name">Cheese Maggie <span class="badge-hot">Hot</span></div>
+        <div class="item-desc">Loaded with melted cheese on top</div>
+      </div>
+      <div class="item-price"><span>₹</span>49</div>
+    </div>
+    <div class="item-card">
+      <div>
+        <div class="veg-dot"></div>
+        <div class="item-name">Cheese Corn Maggie</div>
+        <div class="item-desc">Sweet corn with gooey cheese drizzle</div>
+      </div>
+      <div class="item-price"><span>₹</span>59</div>
+    </div>
+    <div class="item-card">
+      <div>
+        <div class="veg-dot"></div>
+        <div class="item-name">Veg Cheese Maggie</div>
+        <div class="item-desc">Garden veggies meets rich cheese blend</div>
+      </div>
+      <div class="item-price"><span>₹</span>59</div>
+    </div>
+  </div>
+
+  <!-- CORNS SECTION -->
+  <div class="menu-section" id="corns">
+    <div class="cat-header">
+      <div class="cat-icon">🌽</div>
+      <h2>Corns</h2>
+      <div class="cat-line"></div>
+    </div>
+    <div class="item-card">
+      <div>
+        <div class="veg-dot"></div>
+        <div class="item-name">Masala Sweet Corn</div>
+        <div class="item-desc">Buttery corn tossed in tangy masala spices</div>
+      </div>
+      <div class="item-price"><span>₹</span>49</div>
+    </div>
+    <div class="item-card">
+      <div>
+        <div class="veg-dot"></div>
+        <div class="item-name">Crispy Corn <span class="badge-hot">Popular</span></div>
+        <div class="item-desc">Golden fried corn with signature seasoning</div>
+      </div>
+      <div class="item-price"><span>₹</span>79</div>
+    </div>
+  </div>
+
+  <!-- SANDWICH SECTION -->
+  <div class="menu-section" id="sandwich">
+    <div class="cat-header">
+      <div class="cat-icon">🥪</div>
+      <h2>Sandwich</h2>
+      <div class="cat-line"></div>
+    </div>
+    <div class="item-card">
+      <div>
+        <div class="veg-dot"></div>
+        <div class="item-name">Paneer Masti</div>
+        <div class="item-desc">Grilled paneer with chutneys & crunchy veggies</div>
+      </div>
+      <div class="item-price"><span>₹</span>59</div>
+    </div>
+    <div class="item-card">
+      <div>
+        <div class="veg-dot"></div>
+        <div class="item-name">Cheese Corn <span class="badge-hot">Hot</span></div>
+        <div class="item-desc">Sweet corn & melted cheese in grilled bread</div>
+      </div>
+      <div class="item-price"><span>₹</span>69</div>
+    </div>
+  </div>
+
+  <!-- PIZZA SECTION -->
+  <div class="menu-section" id="pizza">
+    <div class="cat-header">
+      <div class="cat-icon">🍕</div>
+      <h2>Pizza</h2>
+      <div class="cat-line"></div>
+    </div>
+    <div class="item-card">
+      <div>
+        <div class="veg-dot"></div>
+        <div class="item-name">Cheese Corn Pizza</div>
+        <div class="item-desc">Sweet corn & mozzarella on crispy base</div>
+      </div>
+      <div class="item-price"><span>₹</span>109</div>
+    </div>
+    <div class="item-card">
+      <div>
+        <div class="veg-dot"></div>
+        <div class="item-name">Veggie Pizza</div>
+        <div class="item-desc">Garden-fresh veggies on zesty tomato sauce</div>
+      </div>
+      <div class="item-price"><span>₹</span>119</div>
+    </div>
+    <div class="item-card">
+      <div>
+        <div class="veg-dot"></div>
+        <div class="item-name">Tandoori Paneer Pizza <span class="badge-hot">🔥</span></div>
+        <div class="item-desc">Smoky tandoori paneer with charred peppers</div>
+      </div>
+      <div class="item-price"><span>₹</span>129</div>
+    </div>
+    <div class="item-card">
+      <div>
+        <div class="veg-dot"></div>
+        <div class="item-name">Veg Cheese Maggie Pizza</div>
+        <div class="item-desc">Pizza meets maggi — a unique fusion delight</div>
+      </div>
+      <div class="item-price"><span>₹</span>149</div>
+    </div>
+    <div class="item-card">
+      <div>
+        <div class="veg-dot"></div>
+        <div class="item-name">Loaded Paneer Pizza <span class="badge-hot">Best</span></div>
+        <div class="item-desc">Extra paneer, extra cheese, extra love</div>
+      </div>
+      <div class="item-price"><span>₹</span>159</div>
+    </div>
+  </div>
+
+  <!-- BURGER & FRIES SECTION -->
+  <div class="menu-section" id="burger">
+    <div class="cat-header">
+      <div class="cat-icon">🍔</div>
+      <h2>Burger &amp; Fries</h2>
+      <div class="cat-line"></div>
+    </div>
+    <div class="item-card">
+      <div>
+        <div class="veg-dot"></div>
+        <div class="item-name">Aloo Tikki Burger</div>
+        <div class="item-desc">Crispy tikki with tangy sauces in soft bun</div>
+      </div>
+      <div class="item-price"><span>₹</span>59</div>
+    </div>
+    <div class="item-card">
+      <div>
+        <div class="veg-dot"></div>
+        <div class="item-name">Aloo Tikki Cheese Burger</div>
+        <div class="item-desc">Classic tikki burger with melted cheese</div>
+      </div>
+      <div class="item-price"><span>₹</span>69</div>
+    </div>
+    <div class="item-card">
+      <div>
+        <div class="veg-dot"></div>
+        <div class="item-name">Tandoori Cheese Burger <span class="badge-hot">🔥</span></div>
+        <div class="item-desc">Smoky tandoori patty with cheese drizzle</div>
+      </div>
+      <div class="item-price"><span>₹</span>79</div>
+    </div>
+    <div class="flame-divider">· · ·</div>
+    <div class="item-card">
+      <div>
+        <div class="veg-dot"></div>
+        <div class="item-name">Peri Peri Fries</div>
+        <div class="item-desc">Golden fries with fiery peri peri seasoning</div>
+      </div>
+      <div class="item-price"><span>₹</span>49</div>
+    </div>
+  </div>
+
+  <!-- DRINKS SECTION -->
+  <div class="menu-section" id="drinks">
+    <div class="cat-header">
+      <div class="cat-icon">☕</div>
+      <h2>Beverages</h2>
+      <div class="cat-line"></div>
+    </div>
+    <div class="item-card">
+      <div>
+        <div class="item-name">Hot Coffee</div>
+        <div class="item-desc">Freshly brewed aromatic hot coffee</div>
+      </div>
+      <div class="item-price"><span>₹</span>20</div>
+    </div>
+    <div class="item-card">
+      <div>
+        <div class="item-name">Cold Coffee</div>
+        <div class="item-desc">Chilled blended coffee — perfectly sweet</div>
+      </div>
+      <div class="item-price"><span>₹</span>59</div>
+    </div>
+    <div class="item-card">
+      <div>
+        <div class="item-name">Cold Coffee + Ice Cream <span class="badge-hot">Best</span></div>
+        <div class="item-desc">Cold coffee topped with a scoop of ice cream</div>
+      </div>
+      <div class="item-price"><span>₹</span>69</div>
+    </div>
+
+    <div class="cat-header" style="margin-top:20px;">
+      <div class="cat-icon">🥤</div>
+      <h2>Shakes</h2>
+      <div class="cat-line"></div>
+    </div>
+    <div class="item-card">
+      <div>
+        <div class="item-name">Pineapple Shake</div>
+        <div class="item-desc">Tropical pineapple blended to perfection</div>
+      </div>
+      <div class="item-price"><span>₹</span>59</div>
+    </div>
+    <div class="item-card">
+      <div>
+        <div class="item-name">Strawberry Shake</div>
+        <div class="item-desc">Fresh strawberry with creamy milk base</div>
+      </div>
+      <div class="item-price"><span>₹</span>69</div>
+    </div>
+    <div class="item-card">
+      <div>
+        <div class="item-name">Black Currant</div>
+        <div class="item-desc">Rich, berry-sweet black currant indulgence</div>
+      </div>
+      <div class="item-price"><span>₹</span>69</div>
+    </div>
+    <div class="item-card">
+      <div>
+        <div class="item-name">Kit Kat Shake <span class="badge-hot">Popular</span></div>
+        <div class="item-desc">Crunchy Kit Kat blended into creamy shake</div>
+      </div>
+      <div class="item-price"><span>₹</span>79</div>
+    </div>
+    <div class="item-card">
+      <div>
+        <div class="item-name">Oreo Shake</div>
+        <div class="item-desc">Oreo cookies crushed into velvety shake</div>
+      </div>
+      <div class="item-price"><span>₹</span>79</div>
+    </div>
+  </div>
+
+  <!-- CONTACT CARD -->
+  <div class="contact-card">
+    <h3>Find Us</h3>
+    <a class="contact-link" href="https://instagram.com/grillandchill_kulti" target="_blank">
+      <span class="icon">📸</span>
+      @grillandchill_kulti
+    </a>
+    <a class="contact-link" href="tel:9064144361">
+      <span class="icon">📞</span>
+      9064144361
+    </a>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="site-footer">
+    <div class="footer-brand">Grill &amp; Chill</div>
+    <div class="footer-tagline">Flames on the grill, vibes on the chill.</div>
+    <div class="designed-by">
+      Designed by <strong>Md Reyaz Alam</strong> &nbsp;·&nbsp;
+      <a href="https://instagram.com/reyazmra" target="_blank">@reyazmra</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- STICKY BOTTOM BAR -->
+<div class="sticky-bar">
+  <a class="call-btn" href="tel:9064144361">
+    📞 &nbsp;Call to Order
+  </a>
+  <a class="insta-btn" href="https://instagram.com/grillandchill_kulti" target="_blank">
+    📸
+  </a>
+</div>
+
+<script>
+  // Tab switching
+  function showSection(id, btn) {
+    document.querySelectorAll('.menu-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+    btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  }
+
+  // Simple flame particle canvas
+  const canvas = document.getElementById('flames-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function createParticle() {
+    return {
+      x: Math.random() * canvas.width,
+      y: canvas.height + 10,
+      vx: (Math.random() - 0.5) * 0.8,
+      vy: -(Math.random() * 1.5 + 0.5),
+      life: 1,
+      decay: Math.random() * 0.005 + 0.003,
+      size: Math.random() * 4 + 2,
+      hue: Math.random() * 30 + 10
+    };
+  }
+
+  function drawParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles = particles.filter(p => p.life > 0);
+
+    if (particles.length < 60) {
+      particles.push(createParticle());
+    }
+
+    particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life -= p.decay;
+
+      ctx.save();
+      ctx.globalAlpha = p.life * 0.6;
+      const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size);
+      grad.addColorStop(0, `hsl(${p.hue}, 100%, 65%)`);
+      grad.addColorStop(1, 'transparent');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    requestAnimationFrame(drawParticles);
+  }
+
+  drawParticles();
+
+  // Stagger card entrance
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        entry.target.style.transitionDelay = (i * 0.04) + 's';
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.item-card').forEach(card => observer.observe(card));
+</script>
+</body>
+</html>
